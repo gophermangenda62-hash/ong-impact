@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONG Impact | Ensemble, construisons un avenir</title>
+    
+    <style>
+        :root {
+            --primary-color: #2d6a4f;  /* Vert Émeraude Humanitaire */
+            --primary-hover: #1b4332;
+            --light-bg: #f4f7f5;       /* Fond doux crème/gris clair */
+            --dark-text: #222222;      /* Texte sombre et lisible */
+            --white: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--dark-text);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            padding: 80px 0;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            color: var(--dark-text);
+            margin-bottom: 20px;
+        }
+
+        /* --- Système de Pages SPA --- */
+        .page {
+            display: none;
+            animation: pageFadeIn 0.6s ease forwards;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Barre de Navigation --- */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--dark-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            padding: 10px 20px;
+            font-weight: 500;
+            border-radius: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-color);
+            background-color: var(--light-bg);
+        }
+
+        .burger {
+            display: none;
+            cursor: pointer;
+        }
+
+        .burger div {
+            width: 25px;
+            height: 3px;
+            background-color: var(--dark-text);
+            margin: 5px;
+            transition: var(--transition);
+        }
+
+        /* --- En-têtes secondaires --- */
+        .page-header {
+            background-color: var(--light-bg);
+            text-align: center;
+            padding: 80px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- Boutons Vert Émeraude --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 14px 35px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(45, 106, 79, 0.4);
+        }
+
+        .block-btn {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* --- Carrousel (Vraies Photos Humaines) --- */
+        .carousel-container {
+            position: relative;
+            height: 75vh;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .slide1 { background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.45)), url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1920'); }
+        .slide2 { background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.45)), url('https://images.unsplash.com/photo-1509099836639-18ba1795216d?q=80&w=1920'); }
+        .slide3 { background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.45)), url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=1920'); }
+
+        .carousel-slide.active { opacity: 1; }
+
+        .carousel-content {
+            color: var(--white);
+            max-width: 700px;
+            padding: 0 5%;
+            margin-left: 5%;
+            transform: translateY(30px);
+            transition: transform 1.2s ease;
+        }
+
+        .carousel-slide.active .carousel-content { transform: translateY(0); }
+
+        .carousel-content span {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            color: #52b788;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .carousel-content h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .carousel-content p {
+            font-size: 1.3rem;
+            margin-bottom: 35px;
+            color: #f0f0f0;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .carousel-btn:hover { background: rgba(255,255,255,0.3); color: var(--dark-text); }
+        .prev { left: 30px; }
+        .next { right: 30px; }
+
+        /* --- Grilles et sections --- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .objectifs-box {
+            background-color: var(--light-bg);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .objectifs-box ul { list-style: none; margin-top: 20px; }
+        .objectifs-box li { margin-bottom: 18px; display: flex; align-items: flex-start; gap: 10px; }
+        .objectifs-box li::before { content: "✓"; color: var(--primary-color); font-weight: bold; font-size: 1.2rem; }
+
+        /* --- Équipe (Vrais Visages de l'Engagement) --- */
+        .team-section { margin-top: 80px; }
+        .section-title { text-align: center; margin-bottom: 50px; font-weight: 800; }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .team-card {
+            background: var(--white);
+            text-align: center;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        .team-card:hover { transform: translateY(-5px); }
+
+        .team-img-wrapper {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--primary-color);
+            box-shadow: 0 5px 15px rgba(45, 106, 79, 0.2);
+        }
+
+        .team-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Cartes Projets --- */
+        .project-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.01);
+        }
+
+        .project-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+
+        .img-edu { background-image: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=600'); }
+        .img-san { background-image: url('https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=600'); }
+        .img-env { background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=600'); }
+
+        .project-img-placeholder { height: 220px; background-size: cover; background-position: center; position: relative; }
+        .project-badge { position: absolute; bottom: 15px; left: 15px; background-color: var(--primary-color); color: white; padding: 5px 15px; font-size: 0.8rem; font-weight: bold; border-radius: 20px; text-transform: uppercase; }
+        .project-info { padding: 30px; }
+        .project-info h3 { margin-bottom: 12px; font-size: 1.4rem; }
+        .project-info p { color: #666; font-size: 0.95rem; }
+        .project-impact { margin-top: 20px; background-color: #e8f5e9; color: #1b4332; padding: 10px 15px; border-radius: 6px; font-size: 0.9rem; }
+
+        /* --- Formulaires Modernes --- */
+        .form-container { background: var(--white); padding: 40px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.02); }
+        form label { display: block; margin: 18px 0 6px; font-weight: 600; font-size: 0.9rem; color: #444; }
+        form input, form textarea { width: 100%; padding: 12px 18px; border: 1px solid #e2e8f0; background-color: #f8fafc; border-radius: 8px; outline: none; font-size: 1rem; transition: var(--transition); }
+        form input:focus, form textarea:focus { border-color: var(--primary-color); background-color: var(--white); box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1); }
+        
+        .amount-presets { display: flex; gap: 12px; margin-bottom: 15px; }
+        .amount-btn { flex: 1; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; color: var(--dark-text); cursor: pointer; border-radius: 8px; font-weight: 700; transition: var(--transition); }
+        .amount-btn.selected { background: var(--primary-color); color: var(--white); border-color: var(--primary-color); }
+
+        .allocation-list { margin: 25px 0; list-style-position: inside; }
+        .map-container { margin-top: 25px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+
+        /* --- Footer --- */
+        footer { background-color: #111111; color: #888888; text-align: center; padding: 40px 0; margin-top: auto; }
+
+        /* --- Responsive --- */
+        @media (max-width: 992px) {
+            .grid-2 { grid-template-columns: 1fr; gap: 40px; }
+            .carousel-container { height: 65vh; }
+            .carousel-content h1 { font-size: 2.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { position: fixed; right: -100%; top: 80px; height: calc(100vh - 80px); background-color: rgba(255,255,255,0.98); flex-direction: column; width: 100%; text-align: center; padding-top: 40px; gap: 20px; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 15px 15px rgba(0,0,0,0.05); }
+            .nav-links a { display: inline-block; width: 80%; padding: 15px; }
+            .burger { display: block; }
+            .nav-active { right: 0; }
+            .burger-toggle .line1 { transform: rotate(-45deg) translate(-5px, 6px); }
+            .burger-toggle .line2 { opacity: 0; }
+            .burger-toggle .line3 { transform: rotate(45deg) translate(-5px, -6px); }
+            .carousel-content { margin-left: 0; padding: 0 20px; text-align: center; }
+            .carousel-content h1 { font-size: 2.2rem; }
+            .prev, .next { width: 45px; height: 45px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="logo" data-target="accueil">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                ONG <span>Impact</span>
+            </a>
+            <ul class="nav-links">
+                <li><a class="nav-item active" data-target="accueil">Accueil</a></li>
+                <li><a class="nav-item" data-target="apropos">À propos</a></li>
+                <li><a class="nav-item" data-target="projets">Projets</a></li>
+                <li><a class="nav-item" data-target="don">Faire un don</a></li>
+                <li><a class="nav-item" data-target="contact">Contact</a></li>
+            </ul>
+            <div class="burger">
+                <div class="line1"></div>
+                <div class="line2"></div>
+                <div class="line3"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="accueil" class="page active-page">
+        <header class="carousel-container">
+            <div class="carousel-slide slide1 active">
+                <div class="carousel-content">
+                    <span>Notre Impact quotidien</span>
+                    <h1>Ensemble, construisons un avenir.</h1>
+                    <p>Chaque enfant mérite d'apprendre dans des conditions dignes. Rejoignez notre mouvement pour l'éducation pour tous.</p>
+                    <button class="btn redirect-don">Faire un don →</button>
+                </div>
+            </div>
+            <div class="carousel-slide slide2">
+                <div class="carousel-content">
+                    <span>Solidarité Médicale</span>
+                    <h1>Apporter des soins là où l'espoir s'éteint.</h1>
+                    <p>Nos cliniques mobiles parcourent les zones les plus isolées pour offrir des soins vitaux et gratuits.</p>
+                    <button class="btn redirect-don">Soutenir l'action →</button>
+                </div>
+            </div>
+            <div class="carousel-slide slide3">
+                <div class="carousel-content">
+                    <span>Développement Durable</span>
+                    <h1>Protéger la terre nourricière.</h1>
+                    <p>Par la reforestation et l'agriculture durable, nous aidons les communautés à devenir autosuffisantes.</p>
+                    <button class="btn redirect-don">Planter un arbre →</button>
+                </div>
+            </div>
+            <button class="carousel-btn prev">❮</button>
+            <button class="carousel-btn next">❯</button>
+        </header>
+
+        <main class="container section">
+            <div class="grid-2">
+                <div class="intro-text">
+                    <h2>Notre Mission Humanitaire</h2>
+                    <p style="font-size: 1.1rem; color: #444; margin-bottom: 15px;">ONG Impact s'engage au quotidien pour transformer de manière concrète et transparente la vie des populations les plus vulnérables.</p>
+                    <p style="color: #666;">À travers des programmes co-construits avec les acteurs locaux, nous luttons activement contre l'extrême pauvreté, offrons un accès aux infrastructures de base, et bâtissons des leviers d'émancipation durables.</p>
+                </div>
+                <div class="objectifs-box">
+                    <h2>Nos Objectifs Prioritaires</h2>
+                    <ul>
+                        <li><strong>Garantir</strong> une scolarisation complète aux jeunes filles et garçons.</li>
+                        <li><strong>Améliorer</strong> l'accès à l'eau potable et à la médecine générale.</li>
+                        <li><strong>Soutenir</strong> l'autonomie financière via des micro-crédits agricoles.</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="apropos" class="page">
+        <header class="page-header">
+            <h1>Qui sommes-nous ?</h1>
+            <p>Une histoire née de l'action bénévole, guidée par l'éthique et le dévouement sur le terrain.</p>
+        </header>
+        <main class="container section">
+            <div class="grid-2" style="margin-bottom: 60px;">
+                <div>
+                    <h2 style="color: var(--primary-color);">Notre Histoire</h2>
+                    <p style="color: #555;">Fondée par un collectif de citoyens et de professionnels de santé, notre ONG a vu le jour face aux urgences structurelles négligées en milieu rural isolé. Ce qui n'était au départ qu'un convoi de distribution de fournitures est devenu une organisation structurée présente à l'échelle internationale.</p>
+                </div>
+                <div>
+                    <h2 style="color: var(--primary-color);">Notre Vision</h2>
+                    <p style="color: #555;">Nous refusons la fatalité de la pauvreté. Nous croyons en un monde équitable où chaque communauté possède les compétences, la santé et l'éducation requises pour façonner son propre destin en toute souveraineté.</p>
+                </div>
+            </div>
+            
+            <section class="team-section">
+                <h2 class="section-title">Les Visages de l'Engagement</h2>
+                <div class="grid-3">
+                    <div class="team-card">
+                        <div class="team-img-wrapper">
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400" alt="Jean Dupont">
+                        </div>
+                        <h3>Jean Dupont</h3>
+                        <p style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">Coordinateur Général</p>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-img-wrapper">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400" alt="Léa Martin">
+                        </div>
+                        <h3>Léa Martin</h3>
+                        <p style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">Responsable Éducation</p>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-img-wrapper">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400" alt="Amadou Kamara">
+                        </div>
+                        <h3>Amadou Kamara</h3>
+                        <p style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">Logistique Terrain</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="projets" class="page">
+        <header class="page-header">
+            <h1>Nos Projets en Cours</h1>
+            <p>Chaque action répond à un besoin mesuré et validé par les populations locales.</p>
+        </header>
+        <main class="container section">
+            <div class="grid-3">
+                <div class="project-card">
+                    <div class="project-img-placeholder img-edu">
+                        <span class="project-badge">Éducation</span>
+                    </div>
+                    <div class="project-info">
+                        <h3>Des Écoles pour Demain</h3>
+                        <p>Construction d'éco-structures scolaires équipées en panneaux solaires pour permettre l'étude en soirée.</p>
+                        <div class="project-impact"><strong>Impact direct :</strong> 1 500 enfants intégrés en classe.</div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-img-placeholder img-san">
+                        <span class="project-badge">Santé</span>
+                    </div>
+                    <div class="project-info">
+                        <h3>Unités Médicales Itinérantes</h3>
+                        <p>Achat de véhicules tout-terrain médicalisés pour soigner et vacciner au plus près des habitations enclavées.</p>
+                        <div class="project-impact"><strong>Impact direct :</strong> 5 000 bilans de santé offerts.</div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-img-placeholder img-env">
+                        <span class="project-badge">Environnement</span>
+                    </div>
+                    <div class="project-info">
+                        <h3>Reforestation Citoyenne</h3>
+                        <p>Plantation d'arbres fruitiers pour lutter contre l'érosion des sols tout en créant une source de revenus.</p>
+                        <div class="project-impact"><strong>Impact direct :</strong> 20 000 arbres plantés.</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="don" class="page">
+        <header class="page-header">
+            <h1>Faire un Geste Solidaire</h1>
+            <p>Votre don est converti immédiatement en briques pour les écoles, en vaccins ou en semences agricoles.</p>
+        </header>
+        <main class="container section">
+            <div class="grid-2">
+                <div class="don-info">
+                    <h2>Où va votre argent ?</h2>
+                    <ul class="allocation-list">
+                        <li><strong>80%</strong> vont directement au financement des chantiers et matériels sur le terrain.</li>
+                        <li><strong>12%</strong> sont réinvestis dans la recherche de nouveaux fonds.</li>
+                        <li><strong>8%</strong> couvrent les frais de structure indispensables.</li>
+                    </ul>
+                </div>
+                <div class="form-container">
+                    <h2>Formulaire de Soutien</h2>
+                    <form id="donationForm">
+                        <label>Choisissez le montant du don :</label>
+                        <div class="amount-presets">
+                            <button type="button" class="amount-btn" data-value="20">20 €</button>
+                            <button type="button" class="amount-btn" data-value="50">50 €</button>
+                            <button type="button" class="amount-btn" data-value="100">100 €</button>
+                        </div>
+                        <input type="number" id="customAmount" placeholder="Ou un autre montant (€)" required min="5">
+
+                        <label for="donatorName">Votre Nom et Prénom :</label>
+                        <input type="text" id="donatorName" required placeholder="Marie Martin">
+
+                        <label for="donatorEmail">Votre Adresse E-mail :</label>
+                        <input type="email" id="donatorEmail" required placeholder="marie@mail.com">
+
+                        <button type="submit" class="btn block-btn">Confirmer mon Don</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="contact" class="page">
+        <header class="page-header">
+            <h1>Entrons en Contact</h1>
+            <p>Une question ? Envie d'agir sur le terrain à nos côtés ? Écrivez-nous.</p>
+        </header>
+        <main class="container section">
+            <div class="grid-2">
+                <div class="contact-details">
+                    <h2>Siège Administratif</h2>
+                    <p><strong>Adresse :</strong> 124 Avenue de la Solidarité, Paris, France</p>
+                    <p><strong>Permanence :</strong> +33 (0)1 40 00 00 00</p>
+                    <p><strong>Courriel :</strong> contact@ong-impact.org</p>
+                </div>
+                <div class="form-container">
+                    <h2>Nous laisser un message</h2>
+                    <form id="contactForm">
+                        <label for="contactName">Nom complet :</label>
+                        <input type="text" id="contactName" required>
+
+                        <label for="contactEmail">Adresse électronique :</label>
+                        <input type="email" id="contactEmail" required>
+
+                        <label for="contactSubject">Objet :</label>
+                        <input type="text" id="contactSubject" required>
+
+                        <label for="contactMessage">Votre Message :</label>
+                        <textarea id="contactMessage" rows="5" required></textarea>
+
+                        <button type="submit" class="btn block-btn">Envoyer la demande</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 ONG Impact. Organisation internationale à but non lucratif.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Navigation SPA ---
+            const navItems = document.querySelectorAll('.nav-item, .logo');
+            const pages = document.querySelectorAll('.page');
+            const navLinksContainer = document.querySelector('.nav-links');
+            const burger = document.querySelector('.burger');
+
+            function switchPage(targetId) {
+                pages.forEach(page => {
+                    if (page.id === targetId) page.classList.add('active-page');
+                    else page.classList.remove('active-page');
+                });
+                navItems.forEach(item => {
+                    if (item.getAttribute('data-target') === targetId && item.classList.contains('nav-item')) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const target = item.getAttribute('data-target');
+                    switchPage(target);
+                    if (navLinksContainer.classList.contains('nav-active')) {
+                        navLinksContainer.classList.remove('nav-active');
+                        burger.classList.remove('burger-toggle');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.redirect-don').forEach(btn => {
+                btn.addEventListener('click', () => switchPage('don'));
+            });
+
+            if (burger) {
+                burger.addEventListener('click', () => {
+                    navLinksContainer.classList.toggle('nav-active');
+                    burger.classList.toggle('burger-toggle');
+                });
+            }
+
+            // --- Mécanique du Carrousel ---
+            const slides = document.querySelectorAll('.carousel-slide');
+            const nextBtn = document.querySelector('.carousel-btn.next');
+            const prevBtn = document.querySelector('.carousel-btn.prev');
+            let currentSlide = 0;
+            let slideInterval;
+
+            if (slides.length > 0) {
+                const showSlide = (index) => {
+                    slides.forEach(slide => slide.classList.remove('active'));
+                    slides[index].classList.add('active');
+                };
+                const nextSlide = () => { currentSlide = (currentSlide + 1) % slides.length; showSlide(currentSlide); };
+                const prevSlide = () => { currentSlide = (currentSlide - 1 + slides.length) % slides.length; showSlide(currentSlide); };
+
+                if (nextBtn && prevBtn) {
+                    nextBtn.addEventListener('click', () => { nextSlide(); resetTimer(); });
+                    prevBtn.addEventListener('click', () => { prevSlide(); resetTimer(); });
+                }
+                const startTimer = () => { slideInterval = setInterval(nextSlide, 6000); };
+                const resetTimer = () => { clearInterval(slideInterval); startTimer(); };
+                startTimer();
+            }
+
+            // --- Formulaires ---
+            const amountBtns = document.querySelectorAll('.amount-btn');
+            const customAmountInput = document.getElementById('customAmount');
+            const donationForm = document.getElementById('donationForm');
+
+            if (amountBtns.length > 0 && customAmountInput) {
+                amountBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        amountBtns.forEach(b => b.classList.remove('selected'));
+                        e.target.classList.add('selected');
+                        customAmountInput.value = e.target.getAttribute('data-value');
+                    });
+                });
+                customAmountInput.addEventListener('input', () => {
+                    amountBtns.forEach(b => b.classList.remove('selected'));
+                });
+            }
+
+            if (donationForm) {
+                donationForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    alert(`Merci pour votre soutien de ${customAmountInput.value} € ! (Simulation réussie)`);
+                    donationForm.reset();
+                    amountBtns.forEach(b => b.classList.remove('selected'));
+                });
+            }
+        });
+    </script>
+</body>
+</html>
